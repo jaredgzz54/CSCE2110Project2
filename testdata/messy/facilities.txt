@@ -1,0 +1,10 @@
+# FacilityID|FacilityName|BuildingName|Category (CRLF file)
+  f001 |  Room #5  | library |  classroom  
+F002|Lab A|Gym|Classroom
+F003|Lab B|Moon Base|Computer Lab
+F01|Bad ID|Gym|Gym
+F004||Gym|Recreation
+F005|Pool|Gym
+F006|Pool|Gym|Recreation|Extra
+F001|Duplicate|Gym|Recreation
+F007|Pool|Gym|  Recreation  

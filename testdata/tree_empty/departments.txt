@@ -1,3 +1,0 @@
-# DepartmentName|ParentName
-# (no records: empty tree test)
-

@@ -1,0 +1,6 @@
+# DepartmentName|ParentName (CRLF file)
+University|NONE
+College of Arts|University
+COLLEGE OF ARTS|University
+Music|College of Sound
+History|college of arts

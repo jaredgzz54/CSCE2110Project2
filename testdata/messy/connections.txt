@@ -1,0 +1,11 @@
+# BuildingA|BuildingB (CRLF file)
+Library|Student Union
+Student Union|library
+Library | Gym
+Science Building|Gym
+Library|Library
+Library|Moon Base
+Library
+Gym|Science Building
+|Gym
+Art Hall|Observatory

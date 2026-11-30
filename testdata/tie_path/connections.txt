@@ -1,0 +1,5 @@
+# BuildingA|BuildingB
+A Hall|C Hall
+A Hall|B Hall
+C Hall|D Hall
+B Hall|D Hall

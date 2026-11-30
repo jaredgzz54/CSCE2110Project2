@@ -1,0 +1,2 @@
+# Collision test: F061, F099, F113 all hash to index 0 with capacity 101
+Library

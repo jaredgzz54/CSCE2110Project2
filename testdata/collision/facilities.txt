@@ -1,0 +1,7 @@
+# FacilityID|FacilityName|BuildingName|Category
+# F061, F099, F113 hash to index 0 (capacity 101), f099 is a duplicate ID attempt
+F061|Study Room A|Library|Study Room
+F099|Study Room B|Library|Study Room
+F113|Study Room C|Library|Study Room
+f099|Duplicate Room|Library|Study Room
+F001|Main Desk|Library|Library
