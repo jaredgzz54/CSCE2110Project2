@@ -1,0 +1,10 @@
+# BuildingName (CRLF file)
+
+  Library  
+Student Union
+library
+Science Building
+Gym
+Art Hall
+Observatory
+Library|Gym

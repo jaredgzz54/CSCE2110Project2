@@ -1,0 +1,6 @@
+# Own tie test: A Hall to D Hall has two 2-connection routes.
+# C Hall is added as A Halls first neighbor, so the path must go through C Hall.
+A Hall
+B Hall
+C Hall
+D Hall
