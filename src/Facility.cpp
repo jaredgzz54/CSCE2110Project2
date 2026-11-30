@@ -1,3 +1,8 @@
+/*
+    File:    Facility.cpp
+    Author:  Jared (Member A)
+    Purpose: Facility record (ID, name, building, category) with accessors, mutators, and display.
+*/
 #include "Facility.h"
 #include <iostream>
 
@@ -5,7 +10,7 @@ Facility::Facility() : ID(""), Name(""), Building (""), Category(""){}
 Facility::Facility(std::string id, std::string name, std::string building, std::string category): ID(id), Name(name), Building(building), Category(category){}
 Facility::~Facility()
 {
-    cout << "Destructor has been called" << endl;
+    //nothing to clean up (no printing here, it would print every time a facility is copied)
 }
 
 
