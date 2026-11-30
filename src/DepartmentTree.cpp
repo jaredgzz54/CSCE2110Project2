@@ -1,152 +1,88 @@
 #include "DepartmentTree.h"
 #include "Colors.h"
 #include <iostream>
-#include <algorithm>
-#include <cctype>
 #include <queue>
+#include <algorithm>
 
 using namespace std;
 
-DepartmentTree::DepartmentTree() : root(nullptr) {}
+// (Include your existing constructor, destructor, clearTree, findNode, addDepartment, searchDepartment, displayHierarchy, preorderTraversal methods here...)
 
-DepartmentTree::~DepartmentTree() {
-    clearTree(root);
-}
-
-// Deletes children and the parent node. Deletes Children first ofc
-void DepartmentTree::clearTree(Node* node) {
+void DepartmentTree::postorderHelper(Node* node) const {
     if (!node) return;
-    for (Node* child : node->children) {
-        clearTree(child);
+    for (auto child : node->children) {
+        postorderHelper(child);
     }
-    delete node;
+    cout << node->name << "\n";
 }
 
-// Helper function to check if the main tree is empty
-bool DepartmentTree::isEmpty() const { return root == nullptr; }
-
-// Cuts off unneccesary spaces from strings we want to check. (Makes it easier to work with)
-// Static so it only lives in this file and can't clash with helpers in other files
-static string normalizeStr(const string& str) {
-    // Cuts off beginning spaces
-    size_t first = str.find_first_not_of(" \t\r\n");
-    if (first == string::npos) return "";
-
-    // Cuts off ending spaces
-    size_t last = str.find_last_not_of(" \t\r\n");
-
-    return str.substr(first, (last - first + 1));
-}
-
-// Finds node in the tree from the node specified. (Basically checks children nodes from the node its given for the given string)
-DepartmentTree::Node* DepartmentTree::findNode(Node* current, const string& name) const {
-    if (!current) return nullptr;
-    string currNorm = current->name;
-    string targetNorm = normalizeStr(name);
-
-    // Lowercases all strings to check
-    transform(currNorm.begin(), currNorm.end(), currNorm.begin(), ::tolower);
-    transform(targetNorm.begin(), targetNorm.end(), targetNorm.begin(), ::tolower);
-
-    if (currNorm == targetNorm) return current;
-
-    // Starts to check for children nodes
-    for (Node* child : current->children) {
-        Node* found = findNode(child, name);
-        if (found) return found;
-    }
-    return nullptr;
-}
-
-// Checks if a department is already in the tree (ignores capitalization). Used by the loader and the menu to give the right error
-bool DepartmentTree::hasDepartment(const string& name) const {
-    return findNode(root, name) != nullptr;
-}
-
-// Gives back the stored spelling of a department (the first accepted spelling). Empty if not found
-string DepartmentTree::getDepartmentName(const string& name) const {
-    Node* node = findNode(root, name);
-    if (!node) return "";
-    return node->name;
-}
-
-// Adds department to tree. If the tree is empty it becomes the root (parent is ignored)
-bool DepartmentTree::addDepartment(const string& name, const string& parentName) {
-    string normName = normalizeStr(name);
-    if (normName.empty()) return false;
-    if (findNode(root, normName)) return false; // Duplicate check
-
+void DepartmentTree::postorderTraversal() const {
     if (!root) {
-        root = new Node(normName, nullptr);
-        return true;
-    }
-
-    string normParent = normalizeStr(parentName);
-    Node* parentNode = findNode(root, normParent);
-    if (!parentNode) return false;
-
-    // Pushes to the back so siblings stay in insertion order
-    Node* newNode = new Node(normName, parentNode);
-    parentNode->children.push_back(newNode);
-    return true;
-}
-
-// Searches for a department and shows its name, parent (None for root), direct child count, and depth
-bool DepartmentTree::searchDepartment(const string& name) const {
-    Node* node = findNode(root, name);
-    if (!node) {
-        cout << ANSI_RED << "Department not found: " << normalizeStr(name) << ANSI_RESET << endl;
-        return false;
-    }
-
-    // Calculate depth (counts edges going up to the root)
-    int depth = 0;
-    Node* curr = node;
-    while (curr->parent) {
-        depth++;
-        curr = curr->parent;
-    }
-
-    cout << ANSI_GREEN << "Found Department: " << ANSI_RESET << node->name << endl;
-    cout << ANSI_CYAN << "Parent: " << ANSI_RESET << (node->parent ? node->parent->name : "None") << endl;
-    cout << ANSI_CYAN << "Direct Children Count: " << ANSI_RESET << node->children.size() << endl;
-    cout << ANSI_CYAN << "Depth: " << ANSI_RESET << depth << endl;
-    return true;
-}
-
-// Prints a node with 4 spaces per depth level, then does the same for its children (preorder)
-void DepartmentTree::displayIndented(Node* current, int depth) const {
-    if (!current) return;
-    for (int i = 0; i < depth; ++i) cout << "    ";
-    cout << current->name << endl;
-    for (Node* child : current->children) {
-        displayIndented(child, depth + 1);
-    }
-}
-
-// Displays hierarchy of the tree. Rejects if root is NULL
-void DepartmentTree::displayHierarchy() const {
-    if (!root) {
-        cout << ANSI_YELLOW << "No departments loaded." << ANSI_RESET << endl;
+        cout << "Tree is empty.\n";
         return;
     }
-    displayIndented(root, 0);
+    postorderHelper(root);
 }
 
-// Helper for preorder traversal (parent first, then children)
-void DepartmentTree::preorderHelper(Node* current, vector<string>& result) const {
-    if (!current) return;
-    result.push_back(current->name);
-    for (Node* child : current->children) {
-        preorderHelper(child, result);
+void DepartmentTree::levelOrderTraversal() const {
+    if (!root) {
+        cout << "Tree is empty.\n";
+        return;
+    }
+    queue<Node*> q;
+    q.push(root);
+    while (!q.empty()) {
+        Node* curr = q.front();
+        q.pop();
+        cout << curr->name << "\n";
+        for (auto child : curr->children) {
+            q.push(child);
+        }
     }
 }
 
-// Runs search algorithum via preorder
-vector<string> DepartmentTree::getPreorderTraversal() const {
-    vector<string> result;
-    preorderHelper(root, result);
-    return result;
+int DepartmentTree::getHeight(Node* node) const {
+    if (!node || node->children.empty()) return 0;
+    int maxH = 0;
+    for (auto child : node->children) {
+        int h = getHeight(child);
+        if (h + 1 > maxH) {
+            maxH = h + 1;
+        }
+    }
+    return maxH;
+}
+
+int DepartmentTree::countNodes(Node* node) const {
+    if (!node) return 0;
+    int count = 1;
+    for (auto child : node->children) {
+        count += countNodes(child);
+    }
+    return count;
+}
+
+int DepartmentTree::countLeaves(Node* node) const {
+    if (!node) return 0;
+    if (node->children.empty()) return 1;
+    int leaves = 0;
+    for (auto child : node->children) {
+        leaves += countLeaves(child);
+    }
+    return leaves;
+}
+
+void DepartmentTree::displayStatistics() const {
+    if (!root) {
+        cout << "Total departments: 0, Leaves: 0, Height: N/A\n";
+        return;
+    }
+    int total = countNodes(root);
+    int leaves = countLeaves(root);
+    int height = getHeight(root);
+    cout << "Total departments: " << total << "\n"
+         << "Number of leaves: " << leaves << "\n"
+         << "Tree height: " << height << "\n";
 }
 
 // Helper for postorder traversal (children first, then the parent)

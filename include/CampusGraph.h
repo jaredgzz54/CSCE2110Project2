@@ -3,46 +3,33 @@
 
 #include <string>
 #include <vector>
+#include <map>
 
-using namespace std;
-
-// Campus Graph Class
 class CampusGraph {
 private:
-
-    // Struct Base For Each Building (vertex)
-    struct Building {
-        string name;            // Spelling from buildings.txt
-        vector<int> neighbors;  // Indexes of neighbor buildings, in the order connections were added
+    struct BuildingNode {
+        std::string name;
+        std::vector<std::string> neighbors; 
     };
 
-    vector<Building> buildings; // Buildings in buildings.txt order
-    int connectionCount;        // Each undirected connection counted once
+    std::vector<BuildingNode> buildings;
+    std::map<std::string, size_t> nameToIndex;
 
-    int findIndex(const string& name) const;
-    void runBFS(int start, vector<int>& visitOrder, vector<int>& distance, vector<int>& parent) const;
+    std::string normalizeName(const std::string& name) const;
 
 public:
-    // Creator
     CampusGraph();
 
-    // Building and connection functions (used by the loader)
-    bool addBuilding(const string& name);
-    bool hasBuilding(const string& name) const;
-    string getBuildingName(const string& name) const;
-    bool hasConnection(const string& nameA, const string& nameB) const;
-    bool addConnection(const string& nameA, const string& nameB);
+    bool addBuilding(const std::string& name);
+    bool addConnection(const std::string& b1, const std::string& b2);
+    bool hasBuilding(const std::string& name) const;
 
-    // Counts
-    int getBuildingCount() const;
-    int getConnectionCount() const;
+    size_t getBuildingCount() const;
+    size_t getConnectionCount() const;
 
-    // Menu functions
     void displayGraph() const;
     void displayCountsAndDegrees() const;
-    void bfsReachability(const string& startName) const;
-    void shortestPath(const string& startName, const string& destName) const;
-    void displayConnectivityReport() const;
+    void bfsReachability(const std::string& startName) const;
 };
 
 #endif
