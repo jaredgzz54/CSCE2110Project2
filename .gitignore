@@ -1,0 +1,31 @@
+# Compiled programs and object files
+campus
+campus_system
+*.exe
+*.o
+*.obj
+*.out
+a.out
+
+# Visual Studio build output and project files
+x64/
+Debug/
+Release/
+.vs/
+*.pdb
+*.ilk
+*.idb
+*.tlog
+*.log
+*.recipe
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+
+# Other editors / OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
