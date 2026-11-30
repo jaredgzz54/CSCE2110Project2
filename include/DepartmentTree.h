@@ -55,3 +55,5 @@ public:
     // Statistics
     void displayStatistics() const;
 };
+
+#endif
