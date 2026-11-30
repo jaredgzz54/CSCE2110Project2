@@ -33,7 +33,7 @@ Team Contributions Statement (Milestone 1)
 # Reflections
 Jared:
 
-Oscar: 
+Oscar: I built the campus graph module including the adjacency list representation, BFS reachability, shortest-path routing, and connectivity diagnostics—and developed main.cpp to coordinate file loading and the interactive menu loop. During team integration, I reviewed Facility.cpp, HashTable.cpp, and DepartmentTree.cpp to ensure all modules connected smoothly with the main menu. One bug I found and fixed was improper input stream recovery when non-numeric text was entered at numeric prompts, which previously caused infinite menu loops until I added cin.clear() and cin.ignore() handling.
 
 Isaac: I built the department general tree, including the traversals and statistics, and the shared file
      loader that checks every record. When merging everyone's work into my branch, I reviewed
