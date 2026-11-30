@@ -1,135 +1,157 @@
 #include "CampusGraph.h"
 #include <iostream>
-#include <algorithm>
 #include <queue>
+#include <algorithm>
 #include <cctype>
 
-CampusGraph::CampusGraph() {}
+using namespace std;
 
-std::string CampusGraph::normalizeName(const std::string& name) const {
-    std::string result = name;
-    size_t first = result.find_first_not_of(" \t\r\n");
-    if (first == std::string::npos) return "";
-    size_t last = result.find_last_not_of(" \t\r\n");
-    return result.substr(first, (last - first + 1));
-}
+// (Include your existing constructor, normalizeName, addBuilding, addConnection, hasBuilding, displayGraph, displayCountsAndDegrees, and bfsReachability methods here...)
 
-bool CampusGraph::addBuilding(const std::string& name) {
-    std::string norm = normalizeName(name);
-    if (norm.empty()) return false;
-    std::string lower = norm;
-    std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
+void CampusGraph::bfsShortestPath(const std::string& startName, const std::string& destName) const {
+    string normStart = normalizeName(startName);
+    string normDest = normalizeName(destName);
 
-    if (nameToIndex.find(lower) != nameToIndex.end()) return false;
+    // Find indices
+    auto itS = nameToIndex.find(normStart);
+    auto itD = nameToIndex.find(normDest);
 
-    nameToIndex[lower] = buildings.size();
-    buildings.push_back({norm, {}});
-    return true;
-}
-
-bool CampusGraph::addConnection(const std::string& b1, const std::string& b2) {
-    std::string l1 = normalizeName(b1);
-    std::string l2 = normalizeName(b2);
-    std::transform(l1.begin(), l1.end(), l1.begin(), ::tolower);
-    std::transform(l2.begin(), l2.end(), l2.begin(), ::tolower);
-
-    if (l1 == l2) return false;
-    if (nameToIndex.find(l1) == nameToIndex.end() || nameToIndex.find(l2) == nameToIndex.end()) return false;
-
-    size_t idx1 = nameToIndex[l1];
-    size_t idx2 = nameToIndex[l2];
-
-    auto& neighbors1 = buildings[idx1].neighbors;
-    std::string targetName2 = buildings[idx2].name;
-    if (std::find(neighbors1.begin(), neighbors1.end(), targetName2) != neighbors1.end()) return false;
-
-    buildings[idx1].neighbors.push_back(targetName2);
-    buildings[idx2].neighbors.push_back(buildings[idx1].name);
-    return true;
-}
-
-bool CampusGraph::hasBuilding(const std::string& name) const {
-    std::string lower = normalizeName(name);
-    std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
-    return nameToIndex.find(lower) != nameToIndex.end();
-}
-
-size_t CampusGraph::getBuildingCount() const { return buildings.size(); }
-
-size_t CampusGraph::getConnectionCount() const {
-    size_t total = 0;
-    for (const auto& b : buildings) {
-        total += b.neighbors.size();
-    }
-    return total / 2;
-}
-
-void CampusGraph::displayGraph() const {
-    if (buildings.empty()) {
-        std::cout << "No buildings loaded." << std::endl;
+    if (itS == nameToIndex.end()) {
+        cout << "Error: Starting building '" << startName << "' is unknown.\n";
         return;
     }
-    for (const auto& b : buildings) {
-        std::cout << b.name << ": ";
-        if (b.neighbors.empty()) {
-            std::cout << "(no connections)";
-        } else {
-            for (size_t i = 0; i < b.neighbors.size(); ++i) {
-                std::cout << b.neighbors[i] << (i + 1 < b.neighbors.size() ? ", " : "");
-            }
-        }
-        std::cout << std::endl;
-    }
-}
-
-void CampusGraph::displayCountsAndDegrees() const {
-    std::cout << "Total buildings: " << getBuildingCount() << std::endl;
-    std::cout << "Total connections: " << getConnectionCount() << std::endl;
-    for (const auto& b : buildings) {
-        std::cout << b.name << " degree: " << b.neighbors.size() << std::endl;
-    }
-}
-
-void CampusGraph::bfsReachability(const std::string& startName) const {
-    std::string norm = normalizeName(startName);
-    std::string lower = norm;
-    std::transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
-
-    if (nameToIndex.find(lower) == nameToIndex.end()) {
-        std::cout << "Error: Unknown building '" << startName << "'." << std::endl;
+    if (itD == nameToIndex.end()) {
+        cout << "Error: Destination building '" << destName << "' is unknown.\n";
         return;
     }
 
-    std::map<std::string, int> distances;
-    std::queue<std::string> q;
+    size_t sIdx = itS->second;
+    size_t dIdx = itD->second;
 
-    std::string startCanonical = buildings[nameToIndex.at(lower)].name;
-    q.push(startCanonical);
-    distances[startCanonical] = 0;
+    if (sIdx == dIdx) {
+        cout << "Path: " << buildings[sIdx].name << "\nNumber of connections: 0\n";
+        return;
+    }
 
-    std::vector<std::string> visitOrder;
-    visitOrder.push_back(startCanonical);
+    vector<bool> visited(buildings.size(), false);
+    vector<int> parent(buildings.size(), -1);
+    queue<size_t> q;
 
+    visited[sIdx] = true;
+    q.push(sIdx);
+
+    bool found = false;
     while (!q.empty()) {
-        std::string curr = q.front();
+        size_t curr = q.front();
         q.pop();
 
-        std::string currLower = curr;
-        std::transform(currLower.begin(), currLower.end(), currLower.begin(), ::tolower);
-        size_t idx = nameToIndex.at(currLower);
+        if (curr == dIdx) {
+            found = true;
+            break;
+        }
 
-        for (const auto& neighbor : buildings[idx].neighbors) {
-            if (distances.find(neighbor) == distances.end()) {
-                distances[neighbor] = distances[curr] + 1;
-                q.push(neighbor);
-                visitOrder.push_back(neighbor);
+        for (const auto& neighborName : buildings[curr].neighbors) {
+            size_t nIdx = nameToIndex.at(normalizeName(neighborName));
+            if (!visited[nIdx]) {
+                visited[nIdx] = true;
+                parent[nIdx] = (int)curr;
+                q.push(nIdx);
             }
         }
     }
 
-    std::cout << "Reachable buildings from " << startCanonical << ":" << std::endl;
-    for (const auto& b : visitOrder) {
-        std::cout << b << " (distance " << distances[b] << ")" << std::endl;
+    if (!found) {
+        cout << "No route exists between " << buildings[sIdx].name << " and " << buildings[dIdx].name << ".\n";
+        return;
     }
-    std::cout << "Reachable: " << visitOrder.size() << " of " << buildings.size() << " buildings" << std::endl;
+
+    // Reconstruct path
+    vector<string> path;
+    for (int at = (int)dIdx; at != -1; at = parent[at]) {
+        path.push_back(buildings[at].name);
+    }
+    reverse(path.begin(), path.end());
+
+    cout << "Shortest Path:\n";
+    for (const auto& b : path) {
+        cout << b << "\n";
+    }
+    cout << "Number of connections: " << (path.size() - 1) << "\n";
+}
+
+void CampusGraph::displayConnectivityReport() const {
+    if (buildings.empty()) {
+        cout << "No buildings exist. Total buildings: 0, Total connections: 0, Connected components: 0\n";
+        return;
+    }
+
+    size_t totalConnCount = 0;
+    for (const auto& b : buildings) {
+        totalConnCount += b.neighbors.size();
+    }
+    totalConnCount /= 2; // Undirected count
+
+    // Find highest degree
+    size_t maxDeg = 0;
+    for (const auto& b : buildings) {
+        if (b.neighbors.size() > maxDeg) {
+            maxDeg = b.neighbors.size();
+        }
+    }
+
+    cout << "\n=== Graph Connectivity Report ===\n";
+    cout << "Total buildings: " << buildings.size() << "\n";
+    cout << "Total connections: " << totalConnCount << "\n";
+    
+    cout << "Highest degree (" << maxDeg << "): ";
+    bool first = true;
+    for (const auto& b : buildings) {
+        if (b.neighbors.size() == maxDeg) {
+            if (!first) cout << ", ";
+            cout << b.name;
+            first = false;
+        }
+    }
+    cout << "\n";
+
+    // Isolated buildings
+    cout << "Isolated buildings: ";
+    first = true;
+    bool hasIsolated = false;
+    for (const auto& b : buildings) {
+        if (b.neighbors.empty()) {
+            if (!first) cout << ", ";
+            cout << b.name;
+            first = false;
+            hasIsolated = true;
+        }
+    }
+    if (!hasIsolated) {
+        cout << "None";
+    }
+    cout << "\n";
+
+    // Connected components using BFS
+    vector<bool> globalVisited(buildings.size(), false);
+    int components = 0;
+    for (size_t i = 0; i < buildings.size(); ++i) {
+        if (!globalVisited[i]) {
+            components++;
+            queue<size_t> compQ;
+            compQ.push(i);
+            globalVisited[i] = true;
+            while (!compQ.empty()) {
+                size_t curr = compQ.front();
+                compQ.pop();
+                for (const auto& nName : buildings[curr].neighbors) {
+                    size_t nIdx = nameToIndex.at(normalizeName(nName));
+                    if (!globalVisited[nIdx]) {
+                        globalVisited[nIdx] = true;
+                        compQ.push(nIdx);
+                    }
+                }
+            }
+        }
+    }
+    cout << "Connected components: " << components << "\n";
 }
