@@ -12,7 +12,8 @@ Team Contributions Statement (Milestone 1)
 # 2. Team Member: Oscar
    - Modules Owned / Responsibilities: (Member 2)
     * Campus Graphs, bfs, and diagnostics.
-    * Developed and tested code within main.cpp to coordinate program initialization, file loading, and the menu loop.
+
+     * Developed and tested code within main.cpp to coordinate program initialization, file loading, and the menu loop.
     * Assisted with the implementation and integration of source files across the src/ module.
 
 --------------------------------------------------------------------------------
