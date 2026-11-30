@@ -28,6 +28,10 @@ public:
     bool search(const std::string& rawId, Facility& outFacility) const;
     void displayAll() const;
 
+    std::vector<Facility> searchByName(const std::string& name) const;
+    std::vector<Facility> searchByCategory(const std::string& category) const;
+    void displayCategoryReport() const;
+
     size_t getCapacity() const;
     size_t getEntries() const;
     size_t getCollisions() const;
