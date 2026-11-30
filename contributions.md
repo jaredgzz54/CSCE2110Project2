@@ -32,6 +32,7 @@ Team Contributions Statement (Milestone 1)
 --------------------------------------------------------------------------------
 # Reflections
 Jared:
+I built the Facility class and Custom HashTable. Which involved facility insertion, ID Searching, and handling collisions. I tested insertion and search functions to make sure items were stored and retrieved in the correct manner. 
 
 Oscar: I built the campus graph module including the adjacency list representation, BFS reachability, shortest-path routing, and connectivity diagnostics—and developed main.cpp to coordinate file loading and the interactive menu loop. During team integration, I reviewed Facility.cpp, HashTable.cpp, and DepartmentTree.cpp to ensure all modules connected smoothly with the main menu. One bug I found and fixed was improper input stream recovery when non-numeric text was entered at numeric prompts, which previously caused infinite menu loops until I added getline handling.
 
