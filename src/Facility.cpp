@@ -1,8 +1,3 @@
-/*
-    File:    Facility.cpp
-    Author:  Jared (Member A)
-    Purpose: Facility record (ID, name, building, category) with accessors, mutators, and display.
-*/
 #include "Facility.h"
 #include <iostream>
 
